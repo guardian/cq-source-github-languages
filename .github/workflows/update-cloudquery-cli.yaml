@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '0 9 * * 1' # Mondays at 09:00 UTC
   workflow_dispatch:
+  push: # TEMPORARY: remove before merging
+    branches: [an/cq-cli-updater-workflow]
 
 permissions:
   contents: write
