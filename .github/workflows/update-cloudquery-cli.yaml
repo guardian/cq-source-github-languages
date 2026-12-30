@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Find latest CloudQuery CLI release
         id: latest
         env:
@@ -41,9 +43,17 @@ jobs:
           VERSION: ${{ steps.latest.outputs.version }}
         run: |
           sed -i -E "/uses: cloudquery\/setup-cloudquery@/,/version:/ s/(version: *)'v[0-9]+\.[0-9]+\.[0-9]+'/\1'${VERSION}'/" .github/workflows/test.yaml
+
+      - name: fetch auth token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
       - name: Create pull request
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           VERSION: ${{ steps.latest.outputs.version }}
         run: |
           if git diff --quiet; then
@@ -59,7 +69,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           git commit -am "Update CloudQuery CLI to ${VERSION}"
-          git push --force origin "$branch"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "$branch"
           gh pr create \
             --base main \
             --head "$branch" \
