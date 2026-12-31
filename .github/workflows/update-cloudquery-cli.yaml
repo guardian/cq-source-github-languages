@@ -9,8 +9,7 @@ jobs:
   update:
     uses: guardian/.github/.github/workflows/cloudquery-upgrade.yaml@33d8a0d45ccfb7326df6997a40dc2165a2a5459f # v3.3.0
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
     with:
       workflow-file: .github/workflows/test.yaml
     secrets:
